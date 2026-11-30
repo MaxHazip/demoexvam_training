@@ -19,18 +19,7 @@ from app.handlers import (
     no_such_room_type_handler
 )
 
-@asynccontextmanager
-async def lifespan(
-    app: FastAPI
-):
-
-    async with async_session_maker() as session:
-        await create_admin(session)
-        await create_initial_room_types(session)
-        await create_initial_rooms(session)
-        yield
-
-app = FastAPI(title="Конференции.РФ", lifespan=lifespan)
+app = FastAPI(title="Конференции.РФ")
 
 app.add_exception_handler(UserAlreadyExistsException, user_already_exists_handler)
 app.add_exception_handler(RoomTypeAlreayExistsException, room_type_alreay_exists_handler)

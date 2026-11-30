@@ -33,3 +33,5 @@ class RoomTypesService():
         )
 
         await self.repo.create_new_room_type(room_type=new_room_type)
+        await self.repo.repo_commit()
+

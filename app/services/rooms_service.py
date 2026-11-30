@@ -48,3 +48,4 @@ class RoomService():
         )
 
         await self.repo.create_new_room(room_obj)
+        await self.repo.repo_commit()

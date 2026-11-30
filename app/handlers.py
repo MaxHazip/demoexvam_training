@@ -28,7 +28,7 @@ async def room_type_alreay_exists_handler(request: Request, exc: RoomTypeAlreayE
 
 async def room_already_exists_hanler(request: Request, exc: RoomAlreayExistsException):
 
-    JSONResponse(
+    return JSONResponse(
         status_code=exc.status_code,
         content={
             "message": "Помещение с таким назанием уже существует"
@@ -37,7 +37,7 @@ async def room_already_exists_hanler(request: Request, exc: RoomAlreayExistsExce
 
 async def no_such_room_type_handler(request: Request, exc: NoSuchRoomTypeException):
 
-    JSONResponse(
+    return  JSONResponse(
         status_code=exc.status_code,
         content={
             "message": "Такого типа комнаты несуществует"

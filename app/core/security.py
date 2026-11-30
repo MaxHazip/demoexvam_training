@@ -1,9 +1,10 @@
 from pwdlib import PasswordHash
 
+PASSWORDHASH = PasswordHash.recommended()
+
 def get_password_hash(
     plain_password: str
 ):
 
-    password_hash = PasswordHash.recommended()
+    return PASSWORDHASH.hash(plain_password)
 
-    return password_hash.hash(plain_password)

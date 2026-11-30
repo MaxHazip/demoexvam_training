@@ -1,12 +1,14 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.repositories.user_repo import UserRepo
-from app.services.room_types_service import RoomTypesService
+from app.repositories.room_types_repo import RoomTypesRepo
 from app.models.user_models import User
-from app.schemas.room_types_schemas import RoomTypesCreateRequest
-from app.services.rooms_service import RoomService
-from app.schemas.rooms_schemas import RoomCreateRequest
+from app.models.rooms_models import RoomType
+from app.repositories.rooms_repo import RoomRepo
+from app.models.rooms_models import Room
 from app.core.security import get_password_hash
- 
+from app.core.database import async_session_maker
+import asyncio
+from app.core.settings import settings
 
 async def create_admin(session: AsyncSession):
 
@@ -18,10 +20,10 @@ async def create_admin(session: AsyncSession):
 
         new_admin = User(
             login="Conf2027",
-            hashed_password=get_password_hash("Demo77"),
+            hashed_password=get_password_hash(settings.ADMIN_PASSWORD),
             full_name="Админ",
-            email="admin@example.com",
-            phone="8(211)321-12-32",
+            email=settings.ADMIN_EMAIL,
+            phone=settings.ADMIN_PHONE,
             role="admin"
         )
 
@@ -29,7 +31,7 @@ async def create_admin(session: AsyncSession):
 
 async def create_initial_room_types(session: AsyncSession):
 
-    room_types_service = RoomTypesService(session=session)
+    room_types_repo = RoomTypesRepo(session=session)
 
     init_types = [
         "аудитория",
@@ -38,22 +40,23 @@ async def create_initial_room_types(session: AsyncSession):
     ]
 
 
-    async with session.begin():
-        for type in init_types:
+    for type in init_types:
 
-            room_type = await room_types_service.get_room_type_by_name(room_type=type)
+        room_type = await room_types_repo.get_room_type(room_type=type)
 
-            if not room_type:
 
-                new_type = RoomTypesCreateRequest(
-                    name=type
-                )
 
-                await room_types_service.create_new_room_type(new_type)
+        if not room_type:
+            new_room_type = RoomType(
+                name=type
+            )
+
+            await room_types_repo.create_new_room_type(room_type=new_room_type)
 
 async def create_initial_rooms(session: AsyncSession):
 
-    room_service = RoomService(session=session)
+    room_repo = RoomRepo(session=session)
+    room_types_repo = RoomTypesRepo(session=session)
 
     init_rooms = [
 
@@ -72,17 +75,29 @@ async def create_initial_rooms(session: AsyncSession):
 
     ]
 
-    async with session.begin():
 
-        for room in init_rooms:
+    for room in init_rooms:
 
-            db_room = await room_service.get_room_by_name(name=room["name"])
+        db_room = await room_repo.get_room_by_name(name=room["name"])
 
-            if not db_room:
+        db_type = await room_types_repo.get_room_type(room_type=room["room_type"])
+        
+        if not db_room and db_type:
 
-                new_room = RoomCreateRequest(
-                    name=room["name"],
-                    room_type=room["room_type"]
-                )
+            new_room = Room(
+                name=room["name"],
+                room_type_id=db_type.id
+            )
+        
+            await room_repo.create_new_room(room=new_room)
 
-                await room_service.create_new_room(new_room=new_room)
+async def initialization():
+
+    async with async_session_maker() as session:
+        async with session.begin():
+            await create_admin(session)
+            await create_initial_room_types(session)
+            await create_initial_rooms(session)
+
+if __name__ == "__main__":
+    asyncio.run(initialization())

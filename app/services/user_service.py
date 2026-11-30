@@ -18,26 +18,22 @@ class UserService:
         user: UserRegisterRequest
     ):
         if await self.repo.get_user_by_email(user_email=user.email.lower()):
-            raise UserAlreadyExistsException(status_code=status.HTTP_403_FORBIDDEN)
+            raise UserAlreadyExistsException(status_code=status.HTTP_409_FORBIDDEN)
 
         if await self.repo.get_user_by_phone(user_phone=user.phone):
-            raise UserAlreadyExistsException(status_code=status.HTTP_403_FORBIDDEN)
+            raise UserAlreadyExistsException(status_code=status.HTTP_409_FORBIDDEN)
         
         if await self.repo.get_user_by_login(user_login=user.login):
-            raise UserAlreadyExistsException(status_code=status.HTTP_403_FORBIDDEN)
+            raise UserAlreadyExistsException(status_code=status.HTTP_409_FORBIDDEN)
 
         password_hash = get_password_hash(user.password)
-
-        if user.role is None:
-            user.role = "user"
 
         new_user = User(
             login=user.login,
             hashed_password=password_hash,
             full_name=user.full_name,
             phone=user.phone,
-            email=user.email,
-            role=user.role
+            email=user.email.lower()
         )
 
         await self.repo.add_new_user(user=new_user)

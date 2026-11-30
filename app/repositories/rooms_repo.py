@@ -8,6 +8,12 @@ class RoomRepo():
 
         self.session = session
 
+    async def repo_commit(
+        self 
+    ):
+
+        await self.session.commit()
+
     async def get_room_by_name(
         self,
         name: str
@@ -22,4 +28,4 @@ class RoomRepo():
     ):
 
         self.session.add(room)
-        await self.session.commit()
+        await self.session.flush()

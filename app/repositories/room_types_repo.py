@@ -7,6 +7,12 @@ class RoomTypesRepo():
     def __init__(self, session: AsyncSession):
         self.session = session
 
+    async def repo_commit(
+        self
+    ):
+
+        await self.session.commit()
+
     async def get_room_type(
         self,
         room_type: str
@@ -21,4 +27,4 @@ class RoomTypesRepo():
     ):
 
         self.session.add(room_type)
-        await self.session.commit()
+        await self.session.flush()

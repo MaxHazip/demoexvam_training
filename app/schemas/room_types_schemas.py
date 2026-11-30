@@ -1,5 +1,7 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 class RoomTypesCreateRequest(BaseModel):
 
-    name: str = Field(...)
+    name: str = Field(..., max_length=50)
+
+    model_config = ConfigDict(str_strip_whitespace=True)
