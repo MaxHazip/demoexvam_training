@@ -12,6 +12,7 @@ class RoomService():
     def __init__(self, session: AsyncSession):
         self.repo = RoomRepo(session=session)
         self.room_types_service = RoomTypesService(session=session)
+        self.session = session
 
     async def get_room_by_name(
         self,
@@ -48,4 +49,4 @@ class RoomService():
         )
 
         await self.repo.create_new_room(room_obj)
-        await self.repo.repo_commit()
+        await self.session.commit()

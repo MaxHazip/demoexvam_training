@@ -1,11 +1,5 @@
-from fastapi import FastAPI, Depends
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import text
-from app.core.database import get_session
-from contextlib import asynccontextmanager
+from fastapi import FastAPI
 
-from app.core.init_db import create_admin, create_initial_room_types, create_initial_rooms
-from app.core.database import async_session_maker
 from app.exceptions import (
     UserAlreadyExistsException,
     RoomTypeAlreayExistsException,

@@ -7,24 +7,26 @@ from app.exceptions import (
 from fastapi import status
 from app.core.security import get_password_hash
 from app.models.user_models import User
+from sqlalchemy.exc import IntegrityError
 
 class UserService:
 
     def __init__(self, session: AsyncSession):
+        self.session = session
         self.repo = UserRepo(session=session)
 
     async def create_new_user(
         self,
         user: UserRegisterRequest
     ):
-        if await self.repo.get_user_by_email(user_email=user.email.lower()):
-            raise UserAlreadyExistsException(status_code=status.HTTP_409_FORBIDDEN)
+        if await self.repo.get_user_by_email(user_email=user.email):
+            raise UserAlreadyExistsException(status_code=status.HTTP_409_CONFLICT)
 
         if await self.repo.get_user_by_phone(user_phone=user.phone):
-            raise UserAlreadyExistsException(status_code=status.HTTP_409_FORBIDDEN)
+            raise UserAlreadyExistsException(status_code=status.HTTP_409_CONFLICT)
         
         if await self.repo.get_user_by_login(user_login=user.login):
-            raise UserAlreadyExistsException(status_code=status.HTTP_409_FORBIDDEN)
+            raise UserAlreadyExistsException(status_code=status.HTTP_409_CONFLICT)
 
         password_hash = get_password_hash(user.password)
 
@@ -36,7 +38,26 @@ class UserService:
             email=user.email.lower()
         )
 
-        await self.repo.add_new_user(user=new_user)
+        try:
+
+            
+
+            await self.repo.add_new_user(user=new_user)
+
+        except IntegrityError as exc:
+
+            await self.session.rollback()
+
+            if getattr(exc.orig, "pgcode", None) == "23505":
+
+                raise UserAlreadyExistsException(
+                    status_code=status.HTTP_409_CONFLICT
+                )
+
+            raise
+
+
+        await self.session.commit()
 
     async def get_user_by_login(
         self,

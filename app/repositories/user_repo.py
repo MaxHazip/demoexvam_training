@@ -1,8 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.user_models import User
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
-from app.exceptions import UserAlreadyExistsException
+
 
 class UserRepo:
 
@@ -20,13 +19,7 @@ class UserRepo:
             self.session.add(user)
             await self.session.flush()
 
-        except IntegrityError as exc:
-
-            await self.session.rollback()
-
-            if getattr(exc.orig, "pgcode", None) == "23505":
-
-                raise UserAlreadyExistsException()
+        except Exception:
 
             raise
             
@@ -36,7 +29,7 @@ class UserRepo:
         user_email: str
     ):
 
-        stmt = select(User).where(User.email == user_email)
+        stmt = select(User).where(User.email == user_email.lower())
 
         return await self.session.scalar(stmt)
 
