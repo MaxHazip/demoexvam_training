@@ -18,3 +18,15 @@ class RoomAlreayExistsException(AppException):
 class NoSuchRoomTypeException(AppException):
     """Нет такого типа помещения"""
     pass
+
+class InvalidTokenCredentialsException(AppException):
+    """Ошибка токена"""
+    pass
+
+class NoSuchUserException(AppException):
+    """Нет такого пользователя"""
+    pass
+
+class InvalidAuthCredentialsException(AppException):
+    """Неправильный логин или пароль"""
+    pass

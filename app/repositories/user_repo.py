@@ -14,15 +14,8 @@ class UserRepo:
         user: User
     ):
 
-        try:
-
-            self.session.add(user)
-            await self.session.flush()
-
-        except Exception:
-
-            raise
-            
+        self.session.add(user)
+        await self.session.flush()
 
     async def get_user_by_email(
         self,
@@ -43,10 +36,17 @@ class UserRepo:
         return await self.session.scalar(stmt)
 
     async def get_user_by_phone(
-            self,
-            user_phone: str
-        ):
+        self,
+        user_phone: str
+    ):
     
-            stmt = select(User).where(User.phone == user_phone)
-    
-            return await self.session.scalar(stmt)
+        stmt = select(User).where(User.phone == user_phone)
+
+        return await self.session.scalar(stmt)
+
+    async def get_user_by_id(
+        self,
+        user_id: int
+    ):
+
+        return await self.session.get(User.id == user_id)

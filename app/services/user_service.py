@@ -1,11 +1,13 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.schemas.user_schemas import UserRegisterRequest
+from app.schemas.user_schemas import UserRegisterRequest, UserAuthRequest
 from app.repositories.user_repo import UserRepo
 from app.exceptions import (
-    UserAlreadyExistsException
+    UserAlreadyExistsException,
+    NoSuchUserException,
+    InvalidAuthCredentialsException
 )
 from fastapi import status
-from app.core.security import get_password_hash
+from app.core.security import get_password_hash, verify_password, create_token
 from app.models.user_models import User
 from sqlalchemy.exc import IntegrityError
 
@@ -40,9 +42,9 @@ class UserService:
 
         try:
 
-            
-
             await self.repo.add_new_user(user=new_user)
+
+            await self.session.commit()
 
         except IntegrityError as exc:
 
@@ -56,12 +58,28 @@ class UserService:
 
             raise
 
-
-        await self.session.commit()
-
-    async def get_user_by_login(
+    async def user_auth(
         self,
-        login: str
+        user_data: UserAuthRequest
     ):
 
-        return await self.repo.get_user_by_login(user_login=login)
+        user = await self.repo.get_user_by_login(user_login=user_data.login)
+
+        password_hash = get_password_hash("dummy_hash")
+
+        if user:
+            password_hash = user.hashed_password
+
+        is_password_correct = verify_password(user_data.password, password_hash)
+
+        if not user or not is_password_correct:
+            raise InvalidAuthCredentialsException(
+                status_code=422
+            )
+
+        data_to_token = {
+            "sub": user.id
+        }
+
+        return create_token(data_to_token)
+

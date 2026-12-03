@@ -5,7 +5,10 @@ from app.exceptions import (
     UserAlreadyExistsException,
     RoomTypeAlreayExistsException,
     RoomAlreayExistsException,
-    NoSuchRoomTypeException
+    NoSuchRoomTypeException,
+    InvalidTokenCredentialsException,
+    NoSuchUserException,
+    InvalidAuthCredentialsException
 )
 
 async def user_already_exists_handler(requset: Request, exc: UserAlreadyExistsException):
@@ -41,5 +44,32 @@ async def no_such_room_type_handler(request: Request, exc: NoSuchRoomTypeExcepti
         status_code=exc.status_code,
         content={
             "message": "Такого типа комнаты несуществует"
+        }
+    )
+
+async def invalid_token_credentials_handler(request: Request, exc: InvalidTokenCredentialsException):
+
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "message": "Ошибка токена"
+        }
+    )
+
+async def no_such_user_handler(request: Request, exc: NoSuchUserException):
+
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "message": "Нет такого пользователя"
+        }
+    )
+
+async def invalid_auth_credentials_handler(request: Request, exc: InvalidAuthCredentialsException):
+
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "message": "Неправильный логин или пароль"
         }
     )

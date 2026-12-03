@@ -1,0 +1,63 @@
+from fastapi import APIRouter, Depends
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.database import get_session
+from app.services.user_service import UserService
+from app.models.user_models import User
+from app.core.security import get_user_from_token
+from app.schemas.user_schemas import (
+
+    UserRegisterRequest,
+    UserAuthRequest,
+    UserAuthResponse
+
+)
+
+users_router = APIRouter(prefix="/users")
+
+def get_users_service(
+    session: AsyncSession = Depends(get_session)
+):
+    return UserService(session=session)
+
+@users_router.post(
+    path="/register",
+    status_code=201
+)
+async def register(
+    new_user: UserRegisterRequest,
+    service: UserService = Depends(get_users_service)
+):
+
+    await service.create_new_user(user=new_user)
+
+@users_router.post(
+    path="/auth",
+    status_code=200,
+    response_model=UserAuthResponse
+)
+async def auth(
+    user_data: UserAuthRequest,
+    user_service: UserService = Depends(get_users_service)
+):
+
+    token = await user_service.user_auth(
+        user_data=user_data
+    )
+
+    return UserAuthResponse(
+        access_token=token
+    )
+
+@users_router.get(
+    path="/health",
+    status_code=200
+)
+async def health_check(
+    current_user: User = Depends(get_user_from_token)
+):
+
+    return {
+        "message": "ok"
+    }
