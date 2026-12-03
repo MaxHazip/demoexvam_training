@@ -10,6 +10,7 @@ from fastapi import status
 from app.core.security import get_password_hash, verify_password, create_token
 from app.models.user_models import User
 from sqlalchemy.exc import IntegrityError
+from fastapi.security import OAuth2PasswordRequestForm
 
 class UserService:
 
@@ -60,10 +61,10 @@ class UserService:
 
     async def user_auth(
         self,
-        user_data: UserAuthRequest
+        user_data: OAuth2PasswordRequestForm
     ):
 
-        user = await self.repo.get_user_by_login(user_login=user_data.login)
+        user = await self.repo.get_user_by_login(user_login=user_data.username)
 
         password_hash = get_password_hash("dummy_hash")
 

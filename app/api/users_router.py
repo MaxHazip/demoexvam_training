@@ -13,6 +13,7 @@ from app.schemas.user_schemas import (
     UserAuthResponse
 
 )
+from fastapi.security import OAuth2PasswordRequestForm
 
 users_router = APIRouter(prefix="/users")
 
@@ -38,7 +39,7 @@ async def register(
     response_model=UserAuthResponse
 )
 async def auth(
-    user_data: UserAuthRequest,
+    user_data: OAuth2PasswordRequestForm = Depends(),
     user_service: UserService = Depends(get_users_service)
 ):
 

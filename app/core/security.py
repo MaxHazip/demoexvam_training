@@ -15,7 +15,7 @@ from app.exceptions import InvalidTokenCredentialsException, NoSuchUserException
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/users/auth/")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/users/auth")
 
 async def get_user_repo(session: AsyncSession = Depends(get_session)):
     return UserRepo(session=session)
@@ -45,7 +45,7 @@ def create_token(
 
     expire = datetime.now(UTC) + timedelta(minutes=120)
 
-    to_encode.update({"expire": expire})
+    to_encode.update({"exp": expire})
 
     return jwt.encode(to_encode, settings.SECRET_KEY, settings.JWT_ALG)
 
@@ -56,7 +56,7 @@ async def get_user_from_token(
 
     try:
 
-        payload = jwt.decode(token=token, key=settings.SECRET_KEY, algorithms=settings.JWT_ALG)
+        payload = jwt.decode(jwt=token, key=settings.SECRET_KEY, algorithms=settings.JWT_ALG)
 
         user_id = payload["sub"]
 
