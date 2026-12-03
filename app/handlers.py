@@ -8,7 +8,8 @@ from app.exceptions import (
     NoSuchRoomTypeException,
     InvalidTokenCredentialsException,
     NoSuchUserException,
-    InvalidAuthCredentialsException
+    InvalidAuthCredentialsException,
+    ForbiddenException
 )
 
 async def user_already_exists_handler(requset: Request, exc: UserAlreadyExistsException):
@@ -71,5 +72,14 @@ async def invalid_auth_credentials_handler(request: Request, exc: InvalidAuthCre
         status_code=exc.status_code,
         content={
             "message": "Неправильный логин или пароль"
+        }
+    )
+
+async def forbidden_handler(request: Request, exc: ForbiddenException):
+
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "message": "У вас нет прав на выполнение этой операции"
         }
     )

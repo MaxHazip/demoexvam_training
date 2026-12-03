@@ -79,7 +79,7 @@ class UserService:
             )
 
         data_to_token = {
-            "sub": user.id
+            "sub": str(user.id)
         }
 
         return create_token(data_to_token)

@@ -3,7 +3,7 @@ from pwdlib import PasswordHash
 from datetime import timedelta, datetime, UTC
 
 from fastapi.security import OAuth2PasswordBearer
-from fastapi import Depends
+from fastapi import Depends, status
 
 import jwt
 
@@ -11,7 +11,12 @@ import jwt
 from app.core.settings import settings
 from app.repositories.user_repo import UserRepo
 from app.core.database import get_session
-from app.exceptions import InvalidTokenCredentialsException, NoSuchUserException
+from app.exceptions import (
+    InvalidTokenCredentialsException, 
+    NoSuchUserException,
+    ForbiddenException
+)
+from app.models.user_models import User, UserRoles
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -62,21 +67,30 @@ async def get_user_from_token(
 
         if not user_id:
             raise InvalidTokenCredentialsException(
-                status_code=401
+                status_code=status.HTTP_401_UNAUTHORIZED
             )
 
     except jwt.PyJWTError:
         raise InvalidTokenCredentialsException(
-            status_code=401
+            status_code=status.HTTP_401_UNAUTHORIZED
         )
 
-    current_user = await repo.get_user_by_id(user_id=user_id)
+    current_user = await repo.get_user_by_id(user_id=int(user_id))
 
     if not current_user:
         raise NoSuchUserException(
-            status_code=404
+            status_code=status.HTTP_404_NOT_FOUND
         )
 
     return current_user
 
+async def verify_user(
+    current_user: User = Depends(get_user_from_token)
+):
 
+    if current_user.role != UserRoles.ADMIN:
+        raise ForbiddenException(
+            status_code=status.HTTP_403_FORBIDDEN
+        )
+
+    return current_user

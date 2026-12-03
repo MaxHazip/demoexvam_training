@@ -49,4 +49,4 @@ class UserRepo:
         user_id: int
     ):
 
-        return await self.session.get(User.id == user_id)
+        return await self.session.get(User, user_id)

@@ -30,3 +30,7 @@ class NoSuchUserException(AppException):
 class InvalidAuthCredentialsException(AppException):
     """Неправильный логин или пароль"""
     pass
+
+class ForbiddenException(AppException):
+    """У вас нет прав на выполнение этой операции"""
+    pass

@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_session
 from app.services.user_service import UserService
 from app.models.user_models import User
-from app.core.security import get_user_from_token
+from app.core.security import get_user_from_token, verify_user
 from app.schemas.user_schemas import (
 
     UserRegisterRequest,
@@ -57,6 +57,18 @@ async def auth(
 )
 async def health_check(
     current_user: User = Depends(get_user_from_token)
+):
+
+    return {
+        "message": "ok"
+    }
+
+@users_router.get(
+    path="/health/admin",
+    status_code=200
+)
+async def only_admin_health_check(
+    verefied_user: User = Depends(verify_user)
 ):
 
     return {
