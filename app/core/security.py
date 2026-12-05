@@ -54,11 +54,11 @@ def create_token(
     return jwt.encode(to_encode, settings.SECRET_KEY, settings.JWT_ALG)
 
 async def get_user_from_token(
-    token: str | None = Cookie(default=None),
+    access_token: str | None = Cookie(default=None),
     repo: UserRepo = Depends(get_user_repo),
 ):
 
-    if token is None:
+    if access_token is None:
         raise InvalidTokenCredentialsException(
             status_code=status.HTTP_401_UNAUTHORIZED
         )
@@ -67,7 +67,7 @@ async def get_user_from_token(
     try:
 
         payload = jwt.decode(
-            jwt=token, 
+            jwt=access_token, 
             key=settings.SECRET_KEY, 
             algorithms=[settings.JWT_ALG], 
             options={"require": ["exp", "sub"]})
