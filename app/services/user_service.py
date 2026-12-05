@@ -11,6 +11,7 @@ from app.core.security import get_password_hash, verify_password, create_token
 from app.models.user_models import User
 from sqlalchemy.exc import IntegrityError
 from fastapi.security import OAuth2PasswordRequestForm
+from fastapi import status
 
 class UserService:
 
@@ -61,12 +62,12 @@ class UserService:
 
     async def user_auth(
         self,
-        user_data: OAuth2PasswordRequestForm
+        user_data: UserAuthRequest
     ):
 
-        user = await self.repo.get_user_by_login(user_login=user_data.username)
+        user = await self.repo.get_user_by_login(user_login=user_data.login)
 
-        password_hash = get_password_hash("dummy_hash")
+        password_hash = "$argon2id$v=19$m=65536,t=3,p=4$6LRSaJHrVNYkf+cNmBb/xg$dac8fGFaL5NIzeq7Y31HiA0AiXUMlBYaEBKzndIbnvI"
 
         if user:
             password_hash = user.hashed_password
@@ -75,7 +76,7 @@ class UserService:
 
         if not user or not is_password_correct:
             raise InvalidAuthCredentialsException(
-                status_code=422
+                status_code=status.HTTP_401_UNAUTHORIZED
             )
 
         data_to_token = {

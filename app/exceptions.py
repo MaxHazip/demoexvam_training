@@ -34,3 +34,11 @@ class InvalidAuthCredentialsException(AppException):
 class ForbiddenException(AppException):
     """У вас нет прав на выполнение этой операции"""
     pass
+
+class NoRequiredFieldsInTokenException(AppException):
+    """В токене нет обязательных полей"""
+    pass
+
+class WrongIdTypeException(AppException):
+    """Id пользователя в токене не числовая строка"""
+    pass

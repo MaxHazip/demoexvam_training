@@ -9,7 +9,9 @@ from app.exceptions import (
     InvalidTokenCredentialsException,
     NoSuchUserException,
     InvalidAuthCredentialsException,
-    ForbiddenException
+    ForbiddenException,
+    WrongIdTypeException,
+    NoRequiredFieldsInTokenException
 )
 
 async def user_already_exists_handler(requset: Request, exc: UserAlreadyExistsException):
@@ -81,5 +83,23 @@ async def forbidden_handler(request: Request, exc: ForbiddenException):
         status_code=exc.status_code,
         content={
             "message": "У вас нет прав на выполнение этой операции"
+        }
+    )
+
+async def no_required_in_token_handler(request: Request, exc: NoRequiredFieldsInTokenException):
+
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "message": "Нет обязательных полей в токене"
+        }
+    )
+
+async def wrong_id_type_handler(request: Request, exc: WrongIdTypeException):
+
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "message": "Неверный тип id в токене"
         }
     )

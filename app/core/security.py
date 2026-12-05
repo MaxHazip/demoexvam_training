@@ -2,8 +2,7 @@ from pwdlib import PasswordHash
 
 from datetime import timedelta, datetime, UTC
 
-from fastapi.security import OAuth2PasswordBearer
-from fastapi import Depends, status
+from fastapi import Depends, status, Cookie
 
 import jwt
 
@@ -14,13 +13,13 @@ from app.core.database import get_session
 from app.exceptions import (
     InvalidTokenCredentialsException, 
     NoSuchUserException,
-    ForbiddenException
+    ForbiddenException,
+    NoRequiredFieldsInTokenException,
+    WrongIdTypeException,
 )
 from app.models.user_models import User, UserRoles
 
 from sqlalchemy.ext.asyncio import AsyncSession
-
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/users/auth")
 
 async def get_user_repo(session: AsyncSession = Depends(get_session)):
     return UserRepo(session=session)
@@ -48,20 +47,30 @@ def create_token(
 
     to_encode = user_data.copy()
 
-    expire = datetime.now(UTC) + timedelta(minutes=120)
+    expire = datetime.now(UTC) + timedelta(minutes=settings.TOKEN_EXPIRE)
 
     to_encode.update({"exp": expire})
 
     return jwt.encode(to_encode, settings.SECRET_KEY, settings.JWT_ALG)
 
 async def get_user_from_token(
+    token: str | None,
     repo: UserRepo = Depends(get_user_repo),
-    token: OAuth2PasswordBearer = Depends(oauth2_scheme)
 ):
+
+    if token is None:
+        raise InvalidTokenCredentialsException(
+            status_code=status.HTTP_401_UNAUTHORIZED
+        )
+
 
     try:
 
-        payload = jwt.decode(jwt=token, key=settings.SECRET_KEY, algorithms=settings.JWT_ALG)
+        payload = jwt.decode(
+            jwt=token, 
+            key=settings.SECRET_KEY, 
+            algorithms=[settings.JWT_ALG], 
+            options={"require": ["exp", "sub"]})
 
         user_id = payload["sub"]
 
@@ -74,17 +83,26 @@ async def get_user_from_token(
         raise InvalidTokenCredentialsException(
             status_code=status.HTTP_401_UNAUTHORIZED
         )
-
-    current_user = await repo.get_user_by_id(user_id=int(user_id))
+    except jwt.MissingRequiredClaimError:
+        raise NoRequiredFieldsInTokenException(
+            status_code=status.HTTP_401_UNAUTHORIZED
+        )
+    
+    try:
+        current_user = await repo.get_user_by_id(user_id=int(user_id))
+    except ValueError:
+        raise WrongIdTypeException(
+            status_code=status.HTTP_401_UNAUTHORIZED
+        )
 
     if not current_user:
         raise NoSuchUserException(
-            status_code=status.HTTP_404_NOT_FOUND
+            status_code=status.HTTP_401_UNAUTHORIZED
         )
 
     return current_user
 
-async def verify_user(
+async def require_admin(
     current_user: User = Depends(get_user_from_token)
 ):
 

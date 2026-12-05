@@ -1,19 +1,19 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Cookie
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_session
 from app.services.user_service import UserService
 from app.models.user_models import User
-from app.core.security import get_user_from_token, verify_user
+from app.core.security import get_user_from_token, require_admin
+from fastapi import Response
 from app.schemas.user_schemas import (
 
     UserRegisterRequest,
-    UserAuthRequest,
-    UserAuthResponse
+    UserAuthRequest
 
 )
-from fastapi.security import OAuth2PasswordRequestForm
+from app.core.settings import settings
 
 users_router = APIRouter(prefix="/users")
 
@@ -36,10 +36,10 @@ async def register(
 @users_router.post(
     path="/auth",
     status_code=200,
-    response_model=UserAuthResponse
 )
 async def auth(
-    user_data: OAuth2PasswordRequestForm = Depends(),
+    response: Response,
+    user_data: UserAuthRequest,
     user_service: UserService = Depends(get_users_service)
 ):
 
@@ -47,17 +47,34 @@ async def auth(
         user_data=user_data
     )
 
-    return UserAuthResponse(
-        access_token=token
+    response.set_cookie(
+        key="access-token",
+        value=token,
+        httponly=True,
+        max_age=settings.COOKIE_AGE,
+        secure=settings.SECURE,
+        samesite="lax"
     )
+
+@users_router.post(
+    path="/logout",
+    status_code=200
+)
+async def logout(
+    response: Response
+):
+
+    response.delete_cookie(key="access-token")
 
 @users_router.get(
     path="/health",
     status_code=200
 )
 async def health_check(
-    current_user: User = Depends(get_user_from_token)
+    token: str | None = Cookie(default=None),
 ):
+
+    user = get_user_from_token(token=token)
 
     return {
         "message": "ok"
@@ -68,7 +85,7 @@ async def health_check(
     status_code=200
 )
 async def only_admin_health_check(
-    verefied_user: User = Depends(verify_user)
+    verefied_user: User = Depends(require_admin)
 ):
 
     return {

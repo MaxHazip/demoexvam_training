@@ -13,8 +13,3 @@ class UserAuthRequest(BaseModel):
 
     login: str = Field(..., min_length=6, max_length=50, pattern=r"^[A-Za-z0-9]{6,50}$")
     password: str = Field(..., min_length=6, max_length=50)
-
-class UserAuthResponse(BaseModel):
-
-    access_token: str
-    token_type: str = "bearer"

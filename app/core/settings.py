@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     ADMIN_PHONE: str
     SECRET_KEY: str
     JWT_ALG: str
+    TOKEN_EXPIRE: int 
+    COOKIE_AGE: int
+    SECURE: bool
 
     model_config = SettingsConfigDict(env_file=".env")
 
