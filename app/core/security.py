@@ -54,7 +54,7 @@ def create_token(
     return jwt.encode(to_encode, settings.SECRET_KEY, settings.JWT_ALG)
 
 async def get_user_from_token(
-    token: str | None,
+    token: str | None = Cookie(default=None),
     repo: UserRepo = Depends(get_user_repo),
 ):
 

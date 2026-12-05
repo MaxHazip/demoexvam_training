@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Cookie
+from fastapi import APIRouter, Depends
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -71,10 +71,8 @@ async def logout(
     status_code=200
 )
 async def health_check(
-    token: str | None = Cookie(default=None),
+    current_user: User = Depends(get_user_from_token)
 ):
-
-    user = get_user_from_token(token=token)
 
     return {
         "message": "ok"
