@@ -94,7 +94,7 @@ async def get_user_from_token(
     repo: UserRepo = Depends(get_user_repo),
 ):
 
-    payload = jwt_decode()
+    payload = await jwt_decode()
 
     user_id = payload["sub"]
 
@@ -124,7 +124,7 @@ async def csrf_check(
     if not x_csrf_token:
         raise NoSuchHeaderException(status_code=status.HTTP_403_FORBIDDEN)
 
-    payload = jwt_decode()
+    payload = await jwt_decode()
 
     csrf_token = payload["csrf"]
 
