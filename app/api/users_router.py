@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Header
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_session
 from app.services.user_service import UserService
 from app.models.user_models import User
-from app.core.security import get_user_from_token, require_admin
+from app.core.security import get_user_from_token, require_admin, csrf_check
 from fastapi import Response
 from app.schemas.user_schemas import (
 
@@ -43,15 +43,25 @@ async def auth(
     user_service: UserService = Depends(get_users_service)
 ):
 
-    token = await user_service.user_auth(
+    jwt_token, csrf_token = await user_service.user_auth(
         user_data=user_data
     )
 
     response.set_cookie(
         path="/",
         key="access_token",
-        value=token,
+        value=jwt_token,
         httponly=True,
+        max_age=settings.COOKIE_AGE,
+        secure=settings.SECURE,
+        samesite="lax"
+    )
+
+    response.set_cookie(
+        path="/",
+        key="csrf_token",
+        value=csrf_token,
+        httponly=False,
         max_age=settings.COOKIE_AGE,
         secure=settings.SECURE,
         samesite="lax"
@@ -62,12 +72,18 @@ async def auth(
     status_code=200
 )
 async def logout(
-    response: Response
+    response: Response,
+    is_scrf_correct: bool = Depends(csrf_check)
 ):
 
     response.delete_cookie(
         path="/",
         key="access_token"
+    )
+
+    response.delete_cookie(
+        path="/",
+        key="csrf_token"
     )
 
 @users_router.get(
@@ -76,6 +92,19 @@ async def logout(
 )
 async def health_check(
     current_user: User = Depends(get_user_from_token)
+):
+
+    return {
+        "message": "ok"
+    }
+
+@users_router.post(
+    path="/health",
+    status_code=200
+)
+async def csrf_health_check(
+    current_user: User = Depends(get_user_from_token),
+    is_scrf_correct: bool = Depends(csrf_check)
 ):
 
     return {

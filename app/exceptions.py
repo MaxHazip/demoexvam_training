@@ -42,3 +42,15 @@ class NoRequiredFieldsInTokenException(AppException):
 class WrongIdTypeException(AppException):
     """Id пользователя в токене не числовая строка"""
     pass
+
+class NoSuchHeaderException(AppException):
+    """Нет такого заголовка"""
+    pass
+
+class InvalidCSRFTokenException(AppException):
+    """CSRF токены не совпадают"""
+    pass
+
+class WrongCSRFTypeException(AppException):
+    """Неверный тип csrf токена"""
+    pass

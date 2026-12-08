@@ -11,7 +11,10 @@ from app.exceptions import (
     InvalidAuthCredentialsException,
     ForbiddenException,
     WrongIdTypeException,
-    NoRequiredFieldsInTokenException
+    NoRequiredFieldsInTokenException,
+    NoSuchHeaderException,
+    InvalidCSRFTokenException,
+    WrongCSRFTypeException
 )
 
 async def user_already_exists_handler(requset: Request, exc: UserAlreadyExistsException):
@@ -101,5 +104,32 @@ async def wrong_id_type_handler(request: Request, exc: WrongIdTypeException):
         status_code=exc.status_code,
         content={
             "message": "Неверный тип id в токене"
+        }
+    )
+
+async def no_such_header(request: Request, exc: NoSuchHeaderException):
+
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "message": "Отсутствует заголовок"
+        }
+    )
+
+async def invalid_csrf_token_exception(request: Request, exc: InvalidCSRFTokenException):
+
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "message": "Не совпадают csrf токены"
+        }
+    )
+
+async def wrong_csrf_type_exception(request: Request, exc: WrongCSRFTypeException):
+
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "message": "Неверный тип данных csrf токена"
         }
     )

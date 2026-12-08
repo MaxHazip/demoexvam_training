@@ -2,7 +2,7 @@ from pwdlib import PasswordHash
 
 from datetime import timedelta, datetime, UTC
 
-from fastapi import Depends, status, Cookie
+from fastapi import Depends, status, Cookie, Header
 
 import jwt
 
@@ -16,10 +16,14 @@ from app.exceptions import (
     ForbiddenException,
     NoRequiredFieldsInTokenException,
     WrongIdTypeException,
+    NoSuchHeaderException,
+    InvalidCSRFTokenException
 )
 from app.models.user_models import User, UserRoles
 
 from sqlalchemy.ext.asyncio import AsyncSession
+
+import secrets
 
 async def get_user_repo(session: AsyncSession = Depends(get_session)):
     return UserRepo(session=session)
@@ -51,11 +55,14 @@ def create_token(
 
     to_encode.update({"exp": expire})
 
-    return jwt.encode(to_encode, settings.SECRET_KEY, settings.JWT_ALG)
+    csrf_token = secrets.token_urlsafe(32)
 
-async def get_user_from_token(
-    access_token: str | None = Cookie(default=None),
-    repo: UserRepo = Depends(get_user_repo),
+    to_encode.update({"csrf": csrf_token})
+
+    return jwt.encode(to_encode, settings.SECRET_KEY, settings.JWT_ALG), csrf_token
+
+async def jwt_decode(
+    access_token: str | None = Cookie(default=None)
 ):
 
     if access_token is None:
@@ -63,21 +70,15 @@ async def get_user_from_token(
             status_code=status.HTTP_401_UNAUTHORIZED
         )
 
-
     try:
 
         payload = jwt.decode(
             jwt=access_token, 
             key=settings.SECRET_KEY, 
             algorithms=[settings.JWT_ALG], 
-            options={"require": ["exp", "sub"]})
+            options={"require": ["exp", "sub", "csrf"]}
+        )
 
-        user_id = payload["sub"]
-
-        if not user_id:
-            raise InvalidTokenCredentialsException(
-                status_code=status.HTTP_401_UNAUTHORIZED
-            )
     except jwt.MissingRequiredClaimError:
         raise NoRequiredFieldsInTokenException(
             status_code=status.HTTP_401_UNAUTHORIZED
@@ -86,7 +87,21 @@ async def get_user_from_token(
         raise InvalidTokenCredentialsException(
             status_code=status.HTTP_401_UNAUTHORIZED
         )
-    
+
+    return payload
+
+async def get_user_from_token(
+    repo: UserRepo = Depends(get_user_repo),
+):
+
+    payload = jwt_decode()
+
+    user_id = payload["sub"]
+
+    if not user_id:
+        raise InvalidTokenCredentialsException(
+            status_code=status.HTTP_401_UNAUTHORIZED
+        )
     
     try:
         current_user = await repo.get_user_by_id(user_id=int(user_id))
@@ -101,6 +116,28 @@ async def get_user_from_token(
         )
 
     return current_user
+
+async def csrf_check(
+    x_csrf_token: str | None = Header(default=None)
+):
+
+    if not x_csrf_token:
+        raise NoSuchHeaderException(status_code=status.HTTP_403_FORBIDDEN)
+
+    payload = jwt_decode()
+
+    csrf_token = payload["csrf"]
+
+    if not isinstance(csrf_token, str):
+        raise 
+
+    if not secrets.compare_digest(x_csrf_token, csrf_token):
+        raise InvalidCSRFTokenException(status_code=status.HTTP_403_FORBIDDEN)
+
+    return True
+
+    
+
 
 async def require_admin(
     current_user: User = Depends(get_user_from_token)

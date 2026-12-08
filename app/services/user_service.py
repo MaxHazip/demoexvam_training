@@ -81,5 +81,7 @@ class UserService:
             "sub": str(user.id)
         }
 
-        return create_token(data_to_token)
+        jwt_token, csrf_token = create_token(data_to_token)
+
+        return jwt_token, csrf_token
 

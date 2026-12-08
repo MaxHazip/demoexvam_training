@@ -10,7 +10,10 @@ from app.exceptions import (
     InvalidAuthCredentialsException,
     ForbiddenException,
     WrongIdTypeException,
-    NoRequiredFieldsInTokenException
+    NoRequiredFieldsInTokenException,
+    NoSuchHeaderException,
+    InvalidCSRFTokenException,
+    WrongCSRFTypeException
 )
 from app.handlers import (
     user_already_exists_handler,
@@ -22,7 +25,10 @@ from app.handlers import (
     invalid_auth_credentials_handler,
     forbidden_handler,
     wrong_id_type_handler,
-    no_required_in_token_handler
+    no_required_in_token_handler,
+    no_such_header,
+    invalid_csrf_token_exception,
+    wrong_csrf_type_exception
 )
 
 from app.api.users_router import users_router
@@ -39,4 +45,7 @@ app.add_exception_handler(InvalidAuthCredentialsException, invalid_auth_credenti
 app.add_exception_handler(ForbiddenException, forbidden_handler)
 app.add_exception_handler(NoRequiredFieldsInTokenException, no_required_in_token_handler)
 app.add_exception_handler(WrongIdTypeException, wrong_id_type_handler)
+app.add_exception_handler(NoSuchHeaderException, no_such_header)
+app.add_exception_handler(InvalidCSRFTokenException, invalid_csrf_token_exception)
+app.add_exception_handler(WrongCSRFTypeException, wrong_csrf_type_exception)
 app.include_router(users_router)
