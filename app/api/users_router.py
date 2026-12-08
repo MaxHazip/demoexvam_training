@@ -48,6 +48,7 @@ async def auth(
     )
 
     response.set_cookie(
+        path="/",
         key="access_token",
         value=token,
         httponly=True,
@@ -64,7 +65,10 @@ async def logout(
     response: Response
 ):
 
-    response.delete_cookie(key="access_token")
+    response.delete_cookie(
+        path="/",
+        key="access_token"
+    )
 
 @users_router.get(
     path="/health",

@@ -78,15 +78,15 @@ async def get_user_from_token(
             raise InvalidTokenCredentialsException(
                 status_code=status.HTTP_401_UNAUTHORIZED
             )
-
-    except jwt.PyJWTError:
-        raise InvalidTokenCredentialsException(
-            status_code=status.HTTP_401_UNAUTHORIZED
-        )
     except jwt.MissingRequiredClaimError:
         raise NoRequiredFieldsInTokenException(
             status_code=status.HTTP_401_UNAUTHORIZED
         )
+    except jwt.PyJWTError:
+        raise InvalidTokenCredentialsException(
+            status_code=status.HTTP_401_UNAUTHORIZED
+        )
+    
     
     try:
         current_user = await repo.get_user_by_id(user_id=int(user_id))

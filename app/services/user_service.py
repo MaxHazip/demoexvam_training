@@ -3,14 +3,12 @@ from app.schemas.user_schemas import UserRegisterRequest, UserAuthRequest
 from app.repositories.user_repo import UserRepo
 from app.exceptions import (
     UserAlreadyExistsException,
-    NoSuchUserException,
     InvalidAuthCredentialsException
 )
 from fastapi import status
 from app.core.security import get_password_hash, verify_password, create_token
 from app.models.user_models import User
 from sqlalchemy.exc import IntegrityError
-from fastapi.security import OAuth2PasswordRequestForm
 from fastapi import status
 
 class UserService:
