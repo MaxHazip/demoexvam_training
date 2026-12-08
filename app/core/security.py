@@ -17,7 +17,8 @@ from app.exceptions import (
     NoRequiredFieldsInTokenException,
     WrongIdTypeException,
     NoSuchHeaderException,
-    InvalidCSRFTokenException
+    InvalidCSRFTokenException,
+    WrongCSRFTypeException
 )
 from app.models.user_models import User, UserRoles
 
@@ -28,6 +29,9 @@ import secrets
 async def get_user_repo(session: AsyncSession = Depends(get_session)):
     return UserRepo(session=session)
 
+async def get_access_token_from_cookie(access_token: str | None = Cookie(default=None)):
+
+    return access_token
 
 
 PASSWORDHASH = PasswordHash.recommended()
@@ -62,7 +66,7 @@ def create_token(
     return jwt.encode(to_encode, settings.SECRET_KEY, settings.JWT_ALG), csrf_token
 
 async def jwt_decode(
-    access_token: str | None = Cookie(default=None)
+    access_token: str | None = Depends(get_access_token_from_cookie)
 ):
 
     if access_token is None:
@@ -129,10 +133,16 @@ async def csrf_check(
     csrf_token = payload["csrf"]
 
     if not isinstance(csrf_token, str):
-        raise 
+        raise WrongCSRFTypeException(status_code=status.HTTP_403_FORBIDDEN)
 
-    if not secrets.compare_digest(x_csrf_token, csrf_token):
-        raise InvalidCSRFTokenException(status_code=status.HTTP_403_FORBIDDEN)
+    try:
+
+        if not secrets.compare_digest(x_csrf_token, csrf_token):
+            raise InvalidCSRFTokenException(status_code=status.HTTP_403_FORBIDDEN)
+
+    except TypeError:
+
+        raise WrongCSRFTypeException(status_code=status.HTTP_403_FORBIDDEN)
 
     return True
 
