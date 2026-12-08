@@ -66,7 +66,7 @@ def create_token(
     return jwt.encode(to_encode, settings.SECRET_KEY, settings.JWT_ALG), csrf_token
 
 async def jwt_decode(
-    access_token: str | None = Depends(get_access_token_from_cookie)
+    access_token: str | None
 ):
 
     if access_token is None:
@@ -96,9 +96,10 @@ async def jwt_decode(
 
 async def get_user_from_token(
     repo: UserRepo = Depends(get_user_repo),
+    access_token: str | None = Depends(get_access_token_from_cookie)
 ):
 
-    payload = await jwt_decode()
+    payload = await jwt_decode(access_token=access_token)
 
     user_id = payload["sub"]
 
@@ -122,13 +123,14 @@ async def get_user_from_token(
     return current_user
 
 async def csrf_check(
-    x_csrf_token: str | None = Header(default=None)
+    x_csrf_token: str | None = Header(default=None),
+    access_token: str | None = Depends(get_access_token_from_cookie)
 ):
 
     if not x_csrf_token:
         raise NoSuchHeaderException(status_code=status.HTTP_403_FORBIDDEN)
 
-    payload = await jwt_decode()
+    payload = await jwt_decode(access_token=access_token)
 
     csrf_token = payload["csrf"]
 
