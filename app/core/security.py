@@ -171,6 +171,7 @@ async def check_origin(
     
     origin = request.headers.get("origin")
     referer = request.headers.get("referer")
+    is_referer = False
 
     trusted = urlsplit(
         settings.TRUSTED_ORIGIN
@@ -179,23 +180,71 @@ async def check_origin(
     if (origin is not None):
 
         if origin.lower() == "null":
-            raise UntrustedOriginException()
+            raise UntrustedOriginException(
+                status_code=status.HTTP_403_FORBIDDEN
+            )
 
-        url = urlsplit(
-            origin
-        )
+        try:
 
-        if url.scheme != trusted.scheme or url.hostname != trusted.hostname or url.port != trusted.port:
-            raise UntrustedOriginException()
+            url = urlsplit(
+                origin
+            )
+
+        except ValueError:
+
+            raise UntrustedOriginException(
+                status_code=status.HTTP_403_FORBIDDEN
+            )
         
     elif (referer is not None):
 
         if referer.lower() == "null":
-            raise UntrustedOriginException()
+            raise UntrustedOriginException(
+                status_code=status.HTTP_403_FORBIDDEN
+            )
 
-        url = urlsplit(
-            referer
+        try:
+
+            url = urlsplit(
+                referer
+            )
+
+        except ValueError:
+        
+            raise UntrustedOriginException(
+                status_code=status.HTTP_403_FORBIDDEN
+            )
+
+        is_referer = True
+        
+    else:
+        raise UntrustedOriginException(
+            status_code=status.HTTP_403_FORBIDDEN
+        )
+        
+
+    if url.password is not None or url.username is not None:
+        raise UntrustedOriginException(
+            status_code=status.HTTP_403_FORBIDDEN
         )
 
-        if url.scheme != trusted.scheme or url.hostname != trusted.hostname or url.port != trusted.port:
-            raise UntrustedOriginException()
+    if url.fragment:
+        raise UntrustedOriginException(
+            status_code=status.HTTP_403_FORBIDDEN
+        )
+
+    if not is_referer and (url.path or url.query):
+        raise UntrustedOriginException(
+            status_code=status.HTTP_403_FORBIDDEN
+        )
+
+    url_port = url.port or (80 if url.scheme == "http" else 443 if url.scheme == "https" else None)
+    trusted_port = trusted.port or (80 if trusted.scheme == "http" else 443 if trusted.scheme == "https" else None)
+
+    if (
+        url.scheme != trusted.scheme 
+        or url.hostname != trusted.hostname 
+        or url_port != trusted_port):
+        raise UntrustedOriginException(
+            status_code=status.HTTP_403_FORBIDDEN
+        )
