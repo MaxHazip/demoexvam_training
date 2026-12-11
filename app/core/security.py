@@ -179,45 +179,30 @@ async def check_origin(
 
     if (origin is not None):
 
-        if origin.lower() == "null":
-            raise UntrustedOriginException(
-                status_code=status.HTTP_403_FORBIDDEN
-            )
+        raw_url = origin
 
-        try:
-
-            url = urlsplit(
-                origin
-            )
-
-        except ValueError:
-
-            raise UntrustedOriginException(
-                status_code=status.HTTP_403_FORBIDDEN
-            )
-        
     elif (referer is not None):
 
-        if referer.lower() == "null":
-            raise UntrustedOriginException(
-                status_code=status.HTTP_403_FORBIDDEN
-            )
-
-        try:
-
-            url = urlsplit(
-                referer
-            )
-
-        except ValueError:
-        
-            raise UntrustedOriginException(
-                status_code=status.HTTP_403_FORBIDDEN
-            )
-
+        raw_url = referer
         is_referer = True
-        
     else:
+            raise UntrustedOriginException(
+                status_code=status.HTTP_403_FORBIDDEN
+            )
+    
+
+    if raw_url.lower() == "null":
+        raise UntrustedOriginException(
+            status_code=status.HTTP_403_FORBIDDEN
+        )
+
+    try:
+        url = urlsplit(
+            raw_url
+        )
+
+    except ValueError:
+
         raise UntrustedOriginException(
             status_code=status.HTTP_403_FORBIDDEN
         )
