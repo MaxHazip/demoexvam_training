@@ -9,7 +9,6 @@ from fastapi import status
 from app.core.security import get_password_hash, verify_password, create_token
 from app.models.user_models import User
 from sqlalchemy.exc import IntegrityError
-from fastapi import status
 
 class UserService:
 

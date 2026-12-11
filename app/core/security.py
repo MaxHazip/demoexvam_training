@@ -2,7 +2,7 @@ from pwdlib import PasswordHash
 
 from datetime import timedelta, datetime, UTC
 
-from fastapi import Depends, status, Cookie, Header
+from fastapi import Depends, status, Cookie, Header, Request
 
 import jwt
 
@@ -18,13 +18,16 @@ from app.exceptions import (
     WrongIdTypeException,
     NoSuchHeaderException,
     InvalidCSRFTokenException,
-    WrongCSRFTypeException
+    WrongCSRFTypeException,
+    UntrustedOriginException
 )
 from app.models.user_models import User, UserRoles
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import secrets
+
+from urllib.parse import urlsplit
 
 async def get_user_repo(session: AsyncSession = Depends(get_session)):
     return UserRepo(session=session)
@@ -65,7 +68,7 @@ def create_token(
 
     return jwt.encode(to_encode, settings.SECRET_KEY, settings.JWT_ALG), csrf_token
 
-async def jwt_decode(
+def jwt_decode(
     access_token: str | None
 ):
 
@@ -99,7 +102,7 @@ async def get_user_from_token(
     access_token: str | None = Depends(get_access_token_from_cookie)
 ):
 
-    payload = await jwt_decode(access_token=access_token)
+    payload = jwt_decode(access_token=access_token)
 
     user_id = payload["sub"]
 
@@ -130,7 +133,7 @@ async def csrf_check(
     if not x_csrf_token:
         raise NoSuchHeaderException(status_code=status.HTTP_403_FORBIDDEN)
 
-    payload = await jwt_decode(access_token=access_token)
+    payload = jwt_decode(access_token=access_token)
 
     csrf_token = payload["csrf"]
 
@@ -161,3 +164,38 @@ async def require_admin(
         )
 
     return current_user
+
+async def check_origin(
+    request: Request
+):
+    
+    origin = request.headers.get("origin")
+    referer = request.headers.get("referer")
+
+    trusted = urlsplit(
+        settings.TRUSTED_ORIGIN
+    )
+
+    if (origin is not None):
+
+        if origin.lower() == "null":
+            raise UntrustedOriginException()
+
+        url = urlsplit(
+            origin
+        )
+
+        if url.scheme != trusted.scheme or url.hostname != trusted.hostname or url.port != trusted.port:
+            raise UntrustedOriginException()
+        
+    elif (referer is not None):
+
+        if referer.lower() == "null":
+            raise UntrustedOriginException()
+
+        url = urlsplit(
+            referer
+        )
+
+        if url.scheme != trusted.scheme or url.hostname != trusted.hostname or url.port != trusted.port:
+            raise UntrustedOriginException()

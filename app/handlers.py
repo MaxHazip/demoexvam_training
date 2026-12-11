@@ -1,4 +1,4 @@
-from fastapi import Request
+from fastapi import Request, status
 from fastapi.responses import JSONResponse
 
 from app.exceptions import (
@@ -14,7 +14,8 @@ from app.exceptions import (
     NoRequiredFieldsInTokenException,
     NoSuchHeaderException,
     InvalidCSRFTokenException,
-    WrongCSRFTypeException
+    WrongCSRFTypeException,
+    UntrustedOriginException
 )
 
 async def user_already_exists_handler(requset: Request, exc: UserAlreadyExistsException):
@@ -131,5 +132,14 @@ async def wrong_csrf_type_exception(request: Request, exc: WrongCSRFTypeExceptio
         status_code=exc.status_code,
         content={
             "message": "Неверный тип данных csrf токена"
+        }
+    )
+
+async def untrusted_origin_handler(request: Request, exc: UntrustedOriginException):
+
+    return JSONResponse(
+        status_code=status.HTTP_403_FORBIDDEN,
+        content={
+            "message": "Запрос с недоверенного источника"
         }
     )

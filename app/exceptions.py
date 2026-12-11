@@ -54,3 +54,7 @@ class InvalidCSRFTokenException(AppException):
 class WrongCSRFTypeException(AppException):
     """Неверный тип csrf токена"""
     pass
+
+class UntrustedOriginException(AppException):
+    """Недоверенный источник"""
+    pass

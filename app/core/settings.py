@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     TOKEN_EXPIRE: int 
     COOKIE_AGE: int
     SECURE: bool
+    TRUSTED_ORIGIN: str
 
     model_config = SettingsConfigDict(env_file=".env")
 

@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_session
 from app.services.user_service import UserService
 from app.models.user_models import User
-from app.core.security import get_user_from_token, require_admin, csrf_check
+from app.core.security import get_user_from_token, require_admin, csrf_check, check_origin
 from fastapi import Response
 from app.schemas.user_schemas import (
 
@@ -24,7 +24,8 @@ def get_users_service(
 
 @users_router.post(
     path="/register",
-    status_code=201
+    status_code=201,
+    dependencies=[Depends(check_origin)]
 )
 async def register(
     new_user: UserRegisterRequest,
@@ -36,6 +37,7 @@ async def register(
 @users_router.post(
     path="/auth",
     status_code=200,
+    dependencies=[Depends(check_origin)]
 )
 async def auth(
     response: Response,
@@ -73,7 +75,7 @@ async def auth(
 )
 async def logout(
     response: Response,
-    is_scrf_correct: bool = Depends(csrf_check)
+    is_csrf_correct: bool = Depends(csrf_check)
 ):
 
     response.delete_cookie(
