@@ -186,9 +186,9 @@ async def check_origin(
         raw_url = referer
         is_referer = True
     else:
-            raise UntrustedOriginException(
-                status_code=status.HTTP_403_FORBIDDEN
-            )
+        raise UntrustedOriginException(
+            status_code=status.HTTP_403_FORBIDDEN
+        )
     
 
     if raw_url.lower() == "null":
@@ -206,7 +206,16 @@ async def check_origin(
         raise UntrustedOriginException(
             status_code=status.HTTP_403_FORBIDDEN
         )
-        
+
+    if url.scheme not in ["http", "https"]:
+        raise UntrustedOriginException(
+            status_code=status.HTTP_403_FORBIDDEN
+        )
+
+    if not url.hostname:
+        raise UntrustedOriginException(
+            status_code=status.HTTP_403_FORBIDDEN
+        )
 
     if url.password is not None or url.username is not None:
         raise UntrustedOriginException(
@@ -218,13 +227,30 @@ async def check_origin(
             status_code=status.HTTP_403_FORBIDDEN
         )
 
+    
+
     if not is_referer and (url.path or url.query):
         raise UntrustedOriginException(
             status_code=status.HTTP_403_FORBIDDEN
         )
 
-    url_port = url.port or (80 if url.scheme == "http" else 443 if url.scheme == "https" else None)
-    trusted_port = trusted.port or (80 if trusted.scheme == "http" else 443 if trusted.scheme == "https" else None)
+    try:
+
+        if url.port != 0:
+            url_port = url.port or (80 if url.scheme == "http" else 443)
+        else:
+            url_port = 0
+
+        if trusted.port != 0:
+            trusted_port = trusted.port or (80 if trusted.scheme == "http" else 443)
+        else: 
+            trusted_port = 0
+
+    except ValueError:
+
+        raise UntrustedOriginException(
+            status_code=status.HTTP_403_FORBIDDEN
+        )
 
     if (
         url.scheme != trusted.scheme 
