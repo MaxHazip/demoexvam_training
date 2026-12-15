@@ -15,7 +15,8 @@ from app.exceptions import (
     InvalidCSRFTokenException,
     WrongCSRFTypeException,
     UntrustedOriginException,
-    NoSuchRequestException
+    NoSuchRequestException,
+    NoSuchRoomException
 )
 from app.handlers import (
     user_already_exists_handler,
@@ -32,7 +33,8 @@ from app.handlers import (
     invalid_csrf_token_exception,
     wrong_csrf_type_exception,
     untrusted_origin_handler,
-    no_such_request_handler
+    no_such_request_handler,
+    no_such_room_handler
 )
 
 from app.api.users_router import users_router
@@ -60,4 +62,5 @@ app.include_router(users_router)
 app.include_router(rooms_router)
 
 app.add_exception_handler(NoSuchRequestException, no_such_request_handler)
+app.add_exception_handler(NoSuchRoomException, no_such_room_handler)
 app.include_router(request_router)

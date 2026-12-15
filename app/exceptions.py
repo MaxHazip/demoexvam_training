@@ -62,3 +62,7 @@ class UntrustedOriginException(AppException):
 class NoSuchRequestException(AppException):
     """Нет такоого запроса"""
     pass
+
+class NoSuchRoomException(AppException):
+    """Нет такоого запроса"""
+    pass

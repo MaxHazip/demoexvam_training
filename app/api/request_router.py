@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_session
 from app.services.request_services import RequestService
 from app.services.rooms_service import RoomService
-from app.exceptions import NoSuchRequestException
+from app.exceptions import NoSuchRequestException, NoSuchRoomException
 
 request_router = APIRouter(prefix="/requests")
 
@@ -32,6 +32,10 @@ async def add_new_request(
 ):
 
     room = await room_service.get_room_by_name(name=new_request.room)
+
+    if room is None:
+
+        raise NoSuchRoomException(status_code=status.HTTP_404_NOT_FOUND)
 
     await request_service.add_new_request(
         new_request=new_request,
