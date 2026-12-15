@@ -14,7 +14,8 @@ from app.exceptions import (
     NoSuchHeaderException,
     InvalidCSRFTokenException,
     WrongCSRFTypeException,
-    UntrustedOriginException
+    UntrustedOriginException,
+    NoSuchRequestException
 )
 from app.handlers import (
     user_already_exists_handler,
@@ -30,10 +31,13 @@ from app.handlers import (
     no_such_header,
     invalid_csrf_token_exception,
     wrong_csrf_type_exception,
-    untrusted_origin_handler
+    untrusted_origin_handler,
+    no_such_request_handler
 )
 
 from app.api.users_router import users_router
+from app.api.rooms_router import rooms_router
+from app.api.request_router import request_router
 
 app = FastAPI(title="Конференции.РФ")
 
@@ -52,3 +56,8 @@ app.add_exception_handler(InvalidCSRFTokenException, invalid_csrf_token_exceptio
 app.add_exception_handler(WrongCSRFTypeException, wrong_csrf_type_exception)
 app.add_exception_handler(UntrustedOriginException, untrusted_origin_handler)
 app.include_router(users_router)
+
+app.include_router(rooms_router)
+
+app.add_exception_handler(NoSuchRequestException, no_such_request_handler)
+app.include_router(request_router)

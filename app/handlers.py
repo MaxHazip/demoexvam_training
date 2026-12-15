@@ -15,7 +15,8 @@ from app.exceptions import (
     NoSuchHeaderException,
     InvalidCSRFTokenException,
     WrongCSRFTypeException,
-    UntrustedOriginException
+    UntrustedOriginException,
+    NoSuchRequestException
 )
 
 async def user_already_exists_handler(requset: Request, exc: UserAlreadyExistsException):
@@ -141,5 +142,14 @@ async def untrusted_origin_handler(request: Request, exc: UntrustedOriginExcepti
         status_code=status.HTTP_403_FORBIDDEN,
         content={
             "message": "Запрос с недоверенного источника"
+        }
+    )
+
+async def no_such_request_handler(request: Request, exc: NoSuchRequestException):
+
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "message": "Нет такого запроса"
         }
     )

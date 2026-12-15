@@ -23,3 +23,11 @@ class RoomRepo():
 
         self.session.add(room)
         await self.session.flush()
+
+    async def get_rooms(
+        self
+    ):
+
+        result = await self.session.scalars(select(Room))
+
+        return result.all()

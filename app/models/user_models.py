@@ -25,9 +25,9 @@ class User(Base):
         nullable=False
     )
 
-    requests: Mapped[list["Request"]] = relationship(back_populates="user")
+    requests: Mapped[list["Request"]] = relationship(back_populates="user", lazy="selectin")
 
-    reviews: Mapped[list["Review"]] = relationship(back_populates="user")
+    reviews: Mapped[list["Review"]] = relationship(back_populates="user", lazy="selectin")
 
     __table_args__ = (
         CheckConstraint(

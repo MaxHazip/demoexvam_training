@@ -1,5 +1,4 @@
 from pydantic import BaseModel, Field, EmailStr
-from datetime import datetime
 
 class UserRegisterRequest(BaseModel):
 
@@ -13,3 +12,6 @@ class UserAuthRequest(BaseModel):
 
     login: str = Field(..., min_length=6, max_length=50, pattern=r"^[A-Za-z0-9]{6,50}$")
     password: str = Field(..., min_length=6, max_length=50)
+
+class UserResponse(BaseModel):
+    login: str = Field(..., min_length=6, max_length=50, pattern=r"^[A-Za-z0-9]{6,50}$")

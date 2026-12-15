@@ -112,7 +112,9 @@ async def get_user_from_token(
         )
     
     try:
+        
         current_user = await repo.get_user_by_id(user_id=int(user_id))
+
     except ValueError:
         raise WrongIdTypeException(
             status_code=status.HTTP_401_UNAUTHORIZED
@@ -185,6 +187,7 @@ async def check_origin(
 
         raw_url = referer
         is_referer = True
+
     else:
         raise UntrustedOriginException(
             status_code=status.HTTP_403_FORBIDDEN
@@ -253,9 +256,10 @@ async def check_origin(
         )
 
     if (
-        url.scheme != trusted.scheme 
+        url.scheme != trusted.scheme
         or url.hostname != trusted.hostname 
-        or url_port != trusted_port):
+        or url_port != trusted_port
+    ):
         raise UntrustedOriginException(
             status_code=status.HTTP_403_FORBIDDEN
         )

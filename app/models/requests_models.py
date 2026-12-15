@@ -25,7 +25,7 @@ class Request(Base):
         Integer,
         ForeignKey("rooms.id"),
     )
-    room: Mapped["Room"] = relationship(back_populates="requests")
+    room: Mapped["Room"] = relationship(back_populates="requests", lazy="selectin")
 
     payment: Mapped[PaymentType] = mapped_column(
         Enum(PaymentType, name="payment_type_enum", values_callable=lambda x: [e.value for e in x]),
@@ -36,7 +36,7 @@ class Request(Base):
         Integer,
         ForeignKey("users.id"),
     )
-    user: Mapped["User"] = relationship(back_populates="requests")
+    user: Mapped["User"] = relationship(back_populates="requests", lazy="selectin")
 
     status: Mapped[RequestStatus] = mapped_column(
         Enum(RequestStatus, name="request_statuses_enum", values_callable=lambda x: [e.value for e in x]),
@@ -49,4 +49,4 @@ class Request(Base):
         nullable=False
     )
 
-    reviews: Mapped[list["Review"]] = relationship(back_populates="request")
+    reviews: Mapped[list["Review"]] = relationship(back_populates="request", lazy="selectin")

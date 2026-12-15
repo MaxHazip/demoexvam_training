@@ -58,3 +58,7 @@ class WrongCSRFTypeException(AppException):
 class UntrustedOriginException(AppException):
     """Недоверенный источник"""
     pass
+
+class NoSuchRequestException(AppException):
+    """Нет такоого запроса"""
+    pass

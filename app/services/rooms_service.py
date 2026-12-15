@@ -21,8 +21,13 @@ class RoomService():
 
         return await self.repo.get_room_by_name(name=name)
 
-        
 
+    async def get_rooms(
+        self
+    ):
+
+        return await self.repo.get_rooms()
+    
     async def create_new_room(
         self,                
         new_room: RoomCreateRequest

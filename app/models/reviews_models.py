@@ -27,14 +27,14 @@ class Review(Base):
         ForeignKey("requests.id"),
         nullable=False
     )
-    request: Mapped["Request"] = relationship(back_populates="reviews")
+    request: Mapped["Request"] = relationship(back_populates="reviews", lazy="selectin")
 
     user_id: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("users.id"),
         nullable=False
     )
-    user: Mapped["User"] = relationship(back_populates="reviews")
+    user: Mapped["User"] = relationship(back_populates="reviews", lazy="selectin")
 
     __table_args__ = (
         CheckConstraint(

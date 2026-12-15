@@ -9,7 +9,7 @@ class RoomType(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     name: Mapped[str] = mapped_column(String(50), index=True, nullable=False, unique=True)
 
-    rooms: Mapped[list["Room"]] = relationship(back_populates="room_type")
+    rooms: Mapped[list["Room"]] = relationship(back_populates="room_type", lazy="selectin")
 
     __table_args__ = (
         Index(
@@ -39,9 +39,9 @@ class Room(Base):
         ForeignKey("room_types.id"),
         nullable=False
     )
-    room_type: Mapped["RoomType"] = relationship(back_populates="rooms")
+    room_type: Mapped["RoomType"] = relationship(back_populates="rooms", lazy="selectin")
 
-    requests: Mapped[list["Request"]] = relationship(back_populates="room")
+    requests: Mapped[list["Request"]] = relationship(back_populates="room", lazy="selectin")
 
     __table_args__ = (
         CheckConstraint(
