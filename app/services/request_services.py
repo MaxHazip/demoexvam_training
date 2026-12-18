@@ -2,6 +2,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.schemas.request_schemas import NewRequestData
 from app.models.requests_models import Request
 from app.repositories.request_repo import RequestRepo
+from app.exceptions import NoSuchRequestException
+from fastapi import status
 
 class RequestService():
 
@@ -46,3 +48,21 @@ class RequestService():
     ):
 
         return await self.repo.get_user_request_by_id(user_id=user_id, request_id=request_id)
+
+    async def admin_get_requests(
+        self
+    ):
+
+        return await self.repo.admin_get_requests()
+
+    async def change_request_status(
+        self,
+        request_id: int,
+        request_status: str
+    ):
+
+        request = await self.repo.get_request_by_id(request_id=request_id)
+
+        if not request:
+
+            raise NoSuchRequestException(status_code=status.HTTP_404_NOT_FOUND)

@@ -36,3 +36,18 @@ class RequestRepo():
         stmt = select(Request).where(Request.id == request_id, Request.user_id == user_id)
 
         return await self.session.scalar(stmt)
+
+    async def get_request_by_id(
+        self,
+        request_id: int
+    ):
+
+        return await self.session.get(Request, request_id)
+
+    async def admin_get_requests(
+        self
+    ):
+
+        result = await self.session.scalars(select(Request))
+
+        return result.all()

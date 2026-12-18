@@ -17,7 +17,8 @@ from app.exceptions import (
     WrongCSRFTypeException,
     UntrustedOriginException,
     NoSuchRequestException,
-    NoSuchRoomException
+    NoSuchRoomException,
+    NoSuchRequestException
 )
 
 async def user_already_exists_handler(requset: Request, exc: UserAlreadyExistsException):
@@ -161,5 +162,14 @@ async def no_such_room_handler(request: Request, exc: NoSuchRoomException):
         status_code=exc.status_code,
         content={
             "message": "Нет такого помещения"
+        }
+    )
+
+async def no_such_request_handler(request: Request, exc: NoSuchRequestException):
+
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "message": "Нет такого запроса"
         }
     )

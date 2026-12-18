@@ -66,3 +66,7 @@ class NoSuchRequestException(AppException):
 class NoSuchRoomException(AppException):
     """Нет такоого запроса"""
     pass
+
+class NoSuchRequestException(AppException):
+    """Нет такой заявки"""
+    pass
