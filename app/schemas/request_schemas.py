@@ -16,16 +16,21 @@ class NewRequestData(BaseModel):
     @classmethod
     def check_start_date(cls, start_date: datetime) -> datetime:
 
-        if start_date < datetime.now(timezone.utc):
+        if start_date.utcoffset() is not None:
+
+            start_date = start_date.astimezone().replace(tzinfo=None)
+
+        if start_date < datetime.now():
 
             raise ValueError("Дата начала не может быть в прошлом")
         
-        return start_date.astimezone(timezone.utc).replace(tzinfo=None)
+        return start_date
 
 class RequestReponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+    id: int = Field(...)
     room: str = Field(..., max_length=50)
     payment: PaymentType = Field(...)
     status: RequestStatus = Field(...)
@@ -36,11 +41,9 @@ class RequestReponse(BaseModel):
     @classmethod
     def extract_room_name(cls, v: Any):
 
-        if isinstance(v, str):
-            return v
-        elif (hasattr(v, "name")):
+        if (hasattr(v, "name")):
             return v.name
-        ValueError("Некорректное значение комнаты")
+        return v
 
 class RequestsResponse(BaseModel):
 
