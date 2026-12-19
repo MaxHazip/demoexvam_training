@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
-from app.models.requests_models import Request
+from app.models.requests_models import Request, RequestStatus
 
 class RequestRepo():
 
@@ -16,12 +16,16 @@ class RequestRepo():
         self.session.add(new_request)
         await self.session.flush()
 
-    async def get_requests_by_user_id(
+    async def get_requests_by_user_id_with_filter(
         self,
-        user_id: int
+        user_id: int,
+        status_filter: str 
     ):
 
         stmt = select(Request).where(Request.user_id == user_id)
+
+        if status_filter != "all":
+            stmt = stmt.where(Request.status == status_filter)
 
         result = await self.session.scalars(stmt)
 
@@ -45,9 +49,24 @@ class RequestRepo():
         return await self.session.get(Request, request_id)
 
     async def admin_get_requests(
-        self
+        self,
+        status_filter: str
     ):
 
-        result = await self.session.scalars(select(Request))
-
+        stmt = select(Request)
+        
+        if status_filter != "all":
+            stmt = stmt.where(Request.status == status_filter)
+        
+        result = await self.session.scalars(stmt)
+        
         return result.all()
+
+    async def change_request_status(
+        self,
+        request: Request,
+        new_status: str
+    ):
+
+        request.status = new_status
+        await self.session.flush()

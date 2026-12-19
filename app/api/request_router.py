@@ -49,11 +49,12 @@ async def add_new_request(
     response_model=RequestsResponse
 )
 async def get_my_requests(
+    status_filter: str = "all",
     request_service: RequestService = Depends(get_request_service),
     current_user: User = Depends(get_user_from_token)
 ):
 
-    requests = await request_service.get_user_requests(user_id=current_user.id)
+    requests = await request_service.get_user_requests(user_id=current_user.id, status_filter=status_filter)
 
     return RequestsResponse(requests=requests)
 

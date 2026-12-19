@@ -54,7 +54,7 @@ class AdminRequestResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int = Field(...)
-    full_name: str = Field(..., max_length=50)
+    full_name: str = Field(..., max_length=255)
     phone: str = Field(..., max_length=15)
     email: str = Field(..., max_length=255)
     room: str = Field(..., max_length=50)

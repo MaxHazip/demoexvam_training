@@ -1,8 +1,8 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.schemas.request_schemas import NewRequestData
-from app.models.requests_models import Request
+from app.schemas.request_schemas import NewRequestData, AdminChangeRequestStatusRequest
+from app.models.requests_models import Request, RequestStatus
 from app.repositories.request_repo import RequestRepo
-from app.exceptions import NoSuchRequestException
+from app.exceptions import NoSuchRequestException, NoSuchRequestStatusException
 from fastapi import status
 
 class RequestService():
@@ -34,10 +34,14 @@ class RequestService():
 
     async def get_user_requests(
         self,
-        user_id: int
+        user_id: int,
+        status_filter: str
     ):
 
-        requests = await self.repo.get_requests_by_user_id(user_id=user_id)
+        if status_filter != "all" and status_filter not in [item.value for item in RequestStatus]:
+            raise NoSuchRequestStatusException(status_code=status.HTTP_404_NOT_FOUND)
+
+        requests = await self.repo.get_requests_by_user_id_with_filter(user_id=user_id, status_filter=status_filter)
 
         return requests
 
@@ -50,15 +54,19 @@ class RequestService():
         return await self.repo.get_user_request_by_id(user_id=user_id, request_id=request_id)
 
     async def admin_get_requests(
-        self
+        self,
+        status_filter: str
     ):
 
-        return await self.repo.admin_get_requests()
+        if status_filter != "all" and status_filter not in [item.value for item in RequestStatus]:
+            raise NoSuchRequestStatusException(status_code=status.HTTP_404_NOT_FOUND)
+
+        return await self.repo.admin_get_requests(status_filter=status_filter)
 
     async def change_request_status(
         self,
         request_id: int,
-        request_status: str
+        request_status: AdminChangeRequestStatusRequest
     ):
 
         request = await self.repo.get_request_by_id(request_id=request_id)
@@ -66,3 +74,7 @@ class RequestService():
         if not request:
 
             raise NoSuchRequestException(status_code=status.HTTP_404_NOT_FOUND)
+
+        await self.repo.change_request_status(request=request, new_status=request_status.status)
+
+        await self.session.commit()

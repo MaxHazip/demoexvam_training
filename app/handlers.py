@@ -18,7 +18,7 @@ from app.exceptions import (
     UntrustedOriginException,
     NoSuchRequestException,
     NoSuchRoomException,
-    NoSuchRequestException
+    NoSuchRequestStatusException
 )
 
 async def user_already_exists_handler(requset: Request, exc: UserAlreadyExistsException):
@@ -165,11 +165,11 @@ async def no_such_room_handler(request: Request, exc: NoSuchRoomException):
         }
     )
 
-async def no_such_request_handler(request: Request, exc: NoSuchRequestException):
+async def no_such_request_status_handler(request: Request, exc: NoSuchRequestStatusException):
 
     return JSONResponse(
         status_code=exc.status_code,
         content={
-            "message": "Нет такого запроса"
+            "message": "Неверный статус заявки"
         }
     )

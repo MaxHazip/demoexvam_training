@@ -60,13 +60,13 @@ class UntrustedOriginException(AppException):
     pass
 
 class NoSuchRequestException(AppException):
-    """Нет такоого запроса"""
+    """Нет такого запроса"""
     pass
 
 class NoSuchRoomException(AppException):
-    """Нет такоого запроса"""
+    """Нет такой комнаты"""
     pass
 
-class NoSuchRequestException(AppException):
-    """Нет такой заявки"""
+class NoSuchRequestStatusException(AppException):
+    """Нет такого статуса запроса"""
     pass

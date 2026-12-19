@@ -17,3 +17,9 @@ class ReviewResponse(BaseModel):
         if hasattr(v, "login"):
             return v.login
         return v
+
+class ReviewRequest(BaseModel):
+
+    content: str = Field(...)
+    request_id: int = Field(..., gt=0)
+     

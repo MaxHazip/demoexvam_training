@@ -17,7 +17,7 @@ from app.exceptions import (
     UntrustedOriginException,
     NoSuchRequestException,
     NoSuchRoomException,
-    NoSuchRequestException
+    NoSuchRequestStatusException
 )
 from app.handlers import (
     user_already_exists_handler,
@@ -36,13 +36,14 @@ from app.handlers import (
     untrusted_origin_handler,
     no_such_request_handler,
     no_such_room_handler,
-    no_such_request_handler
+    no_such_request_status_handler
 )
 
 from app.api.users_router import users_router
 from app.api.rooms_router import rooms_router
 from app.api.request_router import request_router
 from app.api.admin_router import admin_router
+from app.api.reviews_router import review_router
 
 app = FastAPI(title="Конференции.РФ")
 
@@ -68,5 +69,7 @@ app.add_exception_handler(NoSuchRequestException, no_such_request_handler)
 app.add_exception_handler(NoSuchRoomException, no_such_room_handler)
 app.include_router(request_router)
 
-app.add_exception_handler(NoSuchRequestException, no_such_request_handler)
 app.include_router(admin_router)
+
+app.add_exception_handler(NoSuchRequestStatusException, no_such_request_status_handler)
+app.include_router(review_router)
