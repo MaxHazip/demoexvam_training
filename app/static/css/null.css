@@ -1,0 +1,83 @@
+*,
+*::before,
+*::after {
+
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+
+}
+
+ul,
+ol {
+
+    list-style: none;
+
+}
+
+html {
+
+    scroll-behavior: smooth;
+
+}
+
+body {
+
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5rem;
+
+}
+
+h1, h2, h3, h4, h5, h6 {
+
+    font-size: 1rem;
+
+}
+
+a, a:visited, a:active, a:hover {
+
+    text-decoration: none;
+    color: black;
+
+}
+
+img {
+
+    display: block;
+    max-width: 100%;
+    height: auto;
+
+}
+
+button,
+input,
+select,
+textarea {
+
+    font: inherit;
+
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+
+    outline: 2px solid green;
+    outline-offset: 3px;
+
+}
+
+a {
+
+    text-decoration: none;
+    color: inherit;
+
+}
+
+.container {
+
+    width: 100%;
+
+}

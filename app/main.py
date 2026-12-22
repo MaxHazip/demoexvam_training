@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from app.exceptions import (
     UserAlreadyExistsException,
@@ -46,6 +47,7 @@ from app.api.rooms_router import rooms_router
 from app.api.request_router import request_router
 from app.api.admin_router import admin_router
 from app.api.reviews_router import review_router
+from app.api.pages_router import templates_router
 
 app = FastAPI(title="Конференции.РФ")
 
@@ -76,3 +78,11 @@ app.include_router(admin_router)
 app.add_exception_handler(NoSuchRequestStatusException, no_such_request_status_handler)
 app.add_exception_handler(EventNotEndException, event_not_end_handler)
 app.include_router(review_router)
+
+app.mount(
+    "/static",
+    StaticFiles(directory="app/static"),
+    name="static"
+)
+
+app.include_router(templates_router)

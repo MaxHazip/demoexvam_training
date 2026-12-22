@@ -73,7 +73,7 @@ class RequestService():
 
         if not request:
 
-            raise NoSuchRequestException(status_code=status.HTTP_400_BAD_REQUEST)
+            raise NoSuchRequestException(status_code=status.HTTP_404_NOT_FOUND)
 
         await self.repo.change_request_status(request=request, new_status=request_status.status)
 
