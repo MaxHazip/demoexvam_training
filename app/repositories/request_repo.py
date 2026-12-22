@@ -65,7 +65,7 @@ class RequestRepo():
     async def change_request_status(
         self,
         request: Request,
-        new_status: str
+        new_status: RequestStatus
     ):
 
         request.status = new_status

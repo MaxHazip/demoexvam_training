@@ -70,3 +70,7 @@ class NoSuchRoomException(AppException):
 class NoSuchRequestStatusException(AppException):
     """Нет такого статуса запроса"""
     pass
+
+class EventNotEndException(AppException):
+    """Событие еще не закончено"""
+    pass

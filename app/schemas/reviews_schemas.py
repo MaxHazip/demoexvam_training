@@ -20,6 +20,8 @@ class ReviewResponse(BaseModel):
 
 class ReviewRequest(BaseModel):
 
-    content: str = Field(...)
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    content: str = Field(..., min_length=1)
     request_id: int = Field(..., gt=0)
      

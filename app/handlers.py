@@ -18,7 +18,8 @@ from app.exceptions import (
     UntrustedOriginException,
     NoSuchRequestException,
     NoSuchRoomException,
-    NoSuchRequestStatusException
+    NoSuchRequestStatusException,
+    EventNotEndException
 )
 
 async def user_already_exists_handler(requset: Request, exc: UserAlreadyExistsException):
@@ -171,5 +172,14 @@ async def no_such_request_status_handler(request: Request, exc: NoSuchRequestSta
         status_code=exc.status_code,
         content={
             "message": "Неверный статус заявки"
+        }
+    )
+
+async def event_not_end_handler(request: Request, exc: EventNotEndException):
+
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "message": "Событие еще не закончилось"
         }
     )

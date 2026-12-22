@@ -17,7 +17,8 @@ from app.exceptions import (
     UntrustedOriginException,
     NoSuchRequestException,
     NoSuchRoomException,
-    NoSuchRequestStatusException
+    NoSuchRequestStatusException,
+    EventNotEndException
 )
 from app.handlers import (
     user_already_exists_handler,
@@ -36,7 +37,8 @@ from app.handlers import (
     untrusted_origin_handler,
     no_such_request_handler,
     no_such_room_handler,
-    no_such_request_status_handler
+    no_such_request_status_handler,
+    event_not_end_handler
 )
 
 from app.api.users_router import users_router
@@ -72,4 +74,5 @@ app.include_router(request_router)
 app.include_router(admin_router)
 
 app.add_exception_handler(NoSuchRequestStatusException, no_such_request_status_handler)
+app.add_exception_handler(EventNotEndException, event_not_end_handler)
 app.include_router(review_router)
