@@ -48,9 +48,11 @@ form.addEventListener("submit", async (event) => {
 
                 }
 
-                if (errorField === null || field !== undefined) throw new Error("Элемент с ошибкой не найден")
+                if (errorField !== null && field !== undefined) {
 
-                errorField.textContent = fieldError.msg;
+                    errorField.textContent = fieldError.msg;
+
+                }
 
             }
 

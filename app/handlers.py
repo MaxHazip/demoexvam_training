@@ -195,7 +195,7 @@ async def request_validation_handler(request: Request, exc: RequestValidationErr
 
         error_type = error["type"]
 
-        ctx = error["ctx"]
+        ctx = error.get("ctx")
 
         loc = error.get("loc", [])
 
@@ -207,10 +207,10 @@ async def request_validation_handler(request: Request, exc: RequestValidationErr
             msg = "Обязательное поле"
         elif error_type == "string_too_short":
 
-            msg = f"Минимум {ctx} символов"
+            msg = f"Минимум {ctx["min_length"]} символов"
 
         elif error_type == "string_too_long":
-            msg = f"Максимум {ctx} символов"
+            msg = f"Максимум {ctx["max_length"]} символов"
 
         elif error_type == "string_pattern_mismatch":
 
@@ -229,7 +229,7 @@ async def request_validation_handler(request: Request, exc: RequestValidationErr
 
         elif error_type == "value_error":
         
-            msg = ctx["error"]
+            msg = str(ctx.get("error"))
 
 
 
