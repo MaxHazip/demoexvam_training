@@ -21,18 +21,25 @@ block
 {% block content %}
 
 <div class="container register-container">
+    <h2 id="title-registration">Регистрация</h2>
     <form id="register-form">
         <label for="login">Логин</label>
-        <input type="text" name="login" id="login">
+        <input type="text" name="login" id="login" required>
+        <p id="login-error"></p>
         <label for="password">Пароль</label>
-        <input type="password" name="password" id="password">
+        <input type="password" name="password" id="password" required>
+        <p id="password-error"></p>
         <label for="full_name">ФИО</label>
-        <input type="text" name="full-name" id="full-name">
+        <input type="text" name="full_name" id="full-name" required>
+        <p id="full_name-error"></p>
         <label for="login">Телефон</label>
-        <input type="phone" name="phone" id="phone">
+        <input type="phone" name="phone" id="phone" placeholder="8(999)999-99-99" required>
+        <p id="phone-error"></p>
         <label for="login">Почта</label>
-        <input type="email" name="email" id="email">
+        <input type="email" name="email" id="email" required>
+        <p id="email-error"></p>
         <button type="submit" id="register-button">Регистрация</button>
+        <p id="form-error"></p>
     </form>
 </div>
 

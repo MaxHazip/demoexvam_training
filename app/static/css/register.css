@@ -1,9 +1,39 @@
 .register-container {
 
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
 
 }
 
+#register-form {
+
+    display: flex;
+    flex-direction: column;
+    width: 70%;
+
+}
+
+#register-form > input {
+
+    margin-bottom: 0.5rem;
+
+}
+
+#title-registration {
+
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+
+}
+
+#register-button {
+
+    border: none;
+    background-color: cadetblue;
+    color: white;
+    padding: 0.5rem;
+
+}
