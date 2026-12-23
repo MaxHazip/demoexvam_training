@@ -1,5 +1,6 @@
 from fastapi import Request, status
 from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
 
 from app.exceptions import (
     UserAlreadyExistsException,
@@ -181,5 +182,77 @@ async def event_not_end_handler(request: Request, exc: EventNotEndException):
         status_code=exc.status_code,
         content={
             "message": "Событие еще не закончилось"
+        }
+    )
+
+async def request_validation_handler(request: Request, exc: RequestValidationError):
+
+    errors = exc.errors()
+
+    details = []
+
+    for error in errors:
+
+        error_type = error["type"]
+
+        loc = error.get("loc", [])
+
+        error_field = loc[-1] if loc else None
+
+        msg = error.get("msg", "Некорректное значение")
+
+        if error_type == "missing":
+            msg = "Обязательное поле"
+        elif error_type == "string_too_short":
+
+            if error_field == "login":
+                msg = "Минимум 6 символов"
+            elif error_field == "password":
+                msg = "Минимум 8 символов"
+            elif error_field == "full_name":
+                msg = "Минимум 3 символа"
+
+        elif error_type == "string_too_long":
+
+            if error_field == "login" or error_field == "password":
+                msg = "Максимум 50 символов"
+            elif error_field == "full_name" or error_field == "email":
+                msg = "Максимум 255 символов"
+            elif error_field == "phone":
+                msg = "Максимум 15 символов"
+
+        elif error_type == "string_pattern_mismatch":
+
+            if error_field == "login":
+                msg = "Используйте латинские буквы и цифры"
+            if error_field == "full_name":
+                msg = "Используйте кириллицу и пробелы"
+            if error_field == "email":
+                msg = "Неверный формат почты"
+            if error_field == "phone":
+                msg = "Используйте формат 8(XXX)XXX-XX-XX"
+
+        elif error_type == "string_type":
+
+            msg = "Введите текст"
+
+        elif error_type == "value_error":
+        
+            msg = "Некорректное значение"
+
+
+
+        details.append(
+            {
+                "type": error_type,
+                "loc": error["loc"],
+                "msg": msg,
+            }
+        )
+
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": details
         }
     )

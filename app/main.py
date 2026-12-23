@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from fastapi.exceptions import RequestValidationError
 
 from app.exceptions import (
     UserAlreadyExistsException,
@@ -39,7 +40,8 @@ from app.handlers import (
     no_such_request_handler,
     no_such_room_handler,
     no_such_request_status_handler,
-    event_not_end_handler
+    event_not_end_handler,
+    request_validation_handler
 )
 
 from app.api.users_router import users_router
@@ -85,4 +87,5 @@ app.mount(
     name="static"
 )
 
+app.add_exception_handler(RequestValidationError, request_validation_handler)
 app.include_router(templates_router)

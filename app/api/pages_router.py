@@ -18,3 +18,16 @@ async def register_page(
         request=request,
         name="register.html"
     )
+
+@templates_router.get(
+    "/login",
+    response_class=HTMLResponse,
+)
+async def login_page(
+    request: Request
+):
+
+    return templates.TemplateResponse(
+        request=request,
+        name="login.html"
+    )

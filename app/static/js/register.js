@@ -6,6 +6,18 @@ form.addEventListener("submit", async (event) => {
 
     event.preventDefault();
 
+    const errorsFields = document.querySelectorAll(".error-field")
+
+    if (errorsFields !== null) {
+
+        errorsFields.forEach((errorField) => {
+
+            errorField.textContent = "";
+
+        });
+
+    }
+
     const formData = new FormData(form);
 
     const data = Object.fromEntries(formData);
@@ -21,6 +33,8 @@ form.addEventListener("submit", async (event) => {
         }
     );
 
+    const errorField = document.querySelector(`#form-message`);
+
     if (!response.ok) {
 
         const error = await response.json();
@@ -31,15 +45,17 @@ form.addEventListener("submit", async (event) => {
 
                 const field = fieldError.loc[1];
 
-                const errorField = document.querySelector(`#${field}-error`);
+                if (field !== null) {
+
+                    const errorField = document.querySelector(`#${field}-error`);
+
+                }
 
                 errorField.textContent = fieldError.msg;
 
             }
 
         } else {
-
-            const errorField = document.querySelector(`#form-error`);
 
             errorField.textContent = error["message"];
 
@@ -48,6 +64,8 @@ form.addEventListener("submit", async (event) => {
         return;
 
     }
+
+    errorField.textContent = "Регистрация успешна";
 
     form.reset();
 
