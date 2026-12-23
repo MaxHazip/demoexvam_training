@@ -8,15 +8,12 @@ form.addEventListener("submit", async (event) => {
 
     const errorsFields = document.querySelectorAll(".error-field")
 
-    if (errorsFields !== null) {
+    errorsFields.forEach((errorField) => {
 
-        errorsFields.forEach((errorField) => {
+        errorField.textContent = "";
+        
+    });
 
-            errorField.textContent = "";
-
-        });
-
-    }
 
     const formData = new FormData(form);
 
@@ -33,7 +30,7 @@ form.addEventListener("submit", async (event) => {
         }
     );
 
-    const errorField = document.querySelector(`#form-message`);
+    let errorField = document.querySelector(`#form-message`);
 
     if (!response.ok) {
 
@@ -45,11 +42,13 @@ form.addEventListener("submit", async (event) => {
 
                 const field = fieldError.loc[1];
 
-                if (field !== null) {
+                if (field !== null && field !== undefined) {
 
-                    const errorField = document.querySelector(`#${field}-error`);
+                    errorField = document.querySelector(`#${field}-error`);
 
                 }
+
+                if (errorField === null || field !== undefined) throw new Error("Элемент с ошибкой не найден")
 
                 errorField.textContent = fieldError.msg;
 

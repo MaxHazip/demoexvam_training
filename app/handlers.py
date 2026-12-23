@@ -195,6 +195,8 @@ async def request_validation_handler(request: Request, exc: RequestValidationErr
 
         error_type = error["type"]
 
+        ctx = error["ctx"]
+
         loc = error.get("loc", [])
 
         error_field = loc[-1] if loc else None
@@ -205,21 +207,10 @@ async def request_validation_handler(request: Request, exc: RequestValidationErr
             msg = "Обязательное поле"
         elif error_type == "string_too_short":
 
-            if error_field == "login":
-                msg = "Минимум 6 символов"
-            elif error_field == "password":
-                msg = "Минимум 8 символов"
-            elif error_field == "full_name":
-                msg = "Минимум 3 символа"
+            msg = f"Минимум {ctx} символов"
 
         elif error_type == "string_too_long":
-
-            if error_field == "login" or error_field == "password":
-                msg = "Максимум 50 символов"
-            elif error_field == "full_name" or error_field == "email":
-                msg = "Максимум 255 символов"
-            elif error_field == "phone":
-                msg = "Максимум 15 символов"
+            msg = f"Максимум {ctx} символов"
 
         elif error_type == "string_pattern_mismatch":
 
@@ -238,7 +229,7 @@ async def request_validation_handler(request: Request, exc: RequestValidationErr
 
         elif error_type == "value_error":
         
-            msg = "Некорректное значение"
+            msg = ctx["error"]
 
 
 
