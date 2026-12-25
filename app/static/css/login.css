@@ -1,0 +1,39 @@
+.login-container {
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+
+}
+
+#login-form {
+
+    display: flex;
+    flex-direction: column;
+    width: 70%;
+
+}
+
+#login-form > input {
+
+    margin-bottom: 0.5rem;
+
+}
+
+#title-login {
+
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+
+}
+
+#login-button {
+
+    border: none;
+    background-color: cadetblue;
+    color: white;
+    padding: 0.5rem;
+
+}

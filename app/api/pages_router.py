@@ -31,3 +31,16 @@ async def login_page(
         request=request,
         name="login.html"
     )
+
+@templates_router.get(
+    "/dashboard",
+    response_class=HTMLResponse
+)
+async def dashbord_page(
+    request: Request
+):
+
+    return templates.TemplateResponse(
+        request=request,
+        name="dashbord.html"
+    )

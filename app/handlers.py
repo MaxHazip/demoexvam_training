@@ -195,7 +195,7 @@ async def request_validation_handler(request: Request, exc: RequestValidationErr
 
         error_type = error["type"]
 
-        ctx = error.get("ctx")
+        ctx = error.get("ctx", {})
 
         loc = error.get("loc", [])
 
@@ -229,14 +229,14 @@ async def request_validation_handler(request: Request, exc: RequestValidationErr
 
         elif error_type == "value_error":
         
-            msg = str(ctx.get("error"))
+            msg = str(ctx.get("error") or "Непредвиденная ошибка")
 
 
 
         details.append(
             {
                 "type": error_type,
-                "loc": error["loc"],
+                "loc": loc,
                 "msg": msg,
             }
         )

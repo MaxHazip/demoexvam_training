@@ -46,9 +46,17 @@ form.addEventListener("submit", async (event) => {
 
                     errorField = document.querySelector(`#${field}-error`);
 
-                }
+                    console.log(errorField)
 
-                if (errorField !== null && field !== undefined) {
+                    if (errorField === null || errorField === undefined) {
+
+                        errorField = document.querySelector(`#form-message`);
+
+                    }
+
+                    errorField.textContent = fieldError.msg;
+
+                } else {
 
                     errorField.textContent = fieldError.msg;
 
