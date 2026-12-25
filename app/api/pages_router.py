@@ -1,6 +1,7 @@
 from fastapi.templating import Jinja2Templates
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Depends
 from fastapi.responses import HTMLResponse
+from app.core.security import get_user_from_token
 
 templates = Jinja2Templates(directory="app/templates")
 
@@ -34,7 +35,8 @@ async def login_page(
 
 @templates_router.get(
     "/dashboard",
-    response_class=HTMLResponse
+    response_class=HTMLResponse,
+    dependencies=[Depends(get_user_from_token)]
 )
 async def dashbord_page(
     request: Request
